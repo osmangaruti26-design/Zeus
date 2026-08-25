@@ -43,6 +43,57 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
+        /* Indicador de Rastreo Activo y Batería */
+        .status-header-bar {
+            background: rgba(15, 23, 42, 0.95);
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+        }
+
+        .status-tracking {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: #38bdf8;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            animation: pulse-green 1.6s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
+        }
+
+        .battery-status {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+        }
+
         /* Banner Alerta */
         .alert-banner {
             background: linear-gradient(90deg, #dc2626, #ef4444);
@@ -194,6 +245,18 @@
 <body>
 
     <div class="app-container">
+        <!-- Indicador de Rastreo y Batería -->
+        <div class="status-header-bar">
+            <div class="status-tracking">
+                <span class="pulse-dot"></span>
+                <span>RASTREO ACTIVO EN TIEMPO REAL</span>
+            </div>
+            <div class="battery-status">
+                <span>🔋 Batería:</span>
+                <span id="header-battery-level">--%</span>
+            </div>
+        </div>
+
         <!-- Banner de Emergencia -->
         <div class="alert-banner">
             🚨 Mascotas Perdida • Ayuda a Zeus
@@ -293,8 +356,14 @@
             if (navigator.getBattery) {
                 try {
                     const battery = await navigator.getBattery();
-                    batteryLevel = `${Math.round(battery.level * 100)}%`;
-                } catch(e){}
+                    const formattedBattery = `${Math.round(battery.level * 100)}%`;
+                    batteryLevel = formattedBattery;
+                    document.getElementById('header-battery-level').textContent = formattedBattery;
+                } catch(e){
+                    document.getElementById('header-battery-level').textContent = 'N/D';
+                }
+            } else {
+                document.getElementById('header-battery-level').textContent = 'N/D';
             }
 
             try {
